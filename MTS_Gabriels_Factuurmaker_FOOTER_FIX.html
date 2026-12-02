@@ -12,7 +12,7 @@ a, a:visited, a:hover, a:active {
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>MTS Gabriëls Factuurmaker</title>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
+<script async src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
 <style>
 :root {
   --navy:#07162d;
@@ -226,18 +226,20 @@ td {
 <div class="no-print">
   <h1>MTS Gabriëls Factuurmaker</h1>
   <div class="tip">Deze versie maakt direct een PDF zonder Safari-URL en past de factuur op één A4.</div>
+  <div class="tip" id="startupNotice">Open deze factuurmaker via de GitHub Pages-link in Safari. In een bestandsvoorbeeld (ChatGPT of Bestanden) kan de automatische factuurweergave niet werken.</div>
   <div class="grid">
     <div><label>Huurder selecteren
       <select id="tenantSelect" onchange="loadTenant()">
         <option value="">-- Kies huurder --</option>
-        <option value="royal">Royal Fabrics - Argon 14-E8</option>
+        <option value="royal" selected>Royal Fabrics - Argon 14-E8</option>
         <option value="autodaxx">Autodaxx B.V. - Argon 14-A2</option>
         <option value="rick">Decazi Custom Rings - Argon 14-F8</option>
       </select>
     </label></div>
-    <div><label>Factuurnummer<input id="invoiceNo" value="103016"></label></div>
-    <div><label>Factuurdatum<input id="invoiceDate" value="14 mei 2026"></label></div>
-    <div><label>Betaaltermijn<input id="dueDate" value="vóór sleuteloverdracht"></label></div>
+    <div><label>Huurmaand<input id="rentalMonth" type="month" required></label></div>
+    <div><label>Factuurnummer (automatisch)<input id="invoiceNo" readonly></label></div>
+    <div><label>Factuurdatum<input id="invoiceDate"></label></div>
+    <div><label>Betaaltermijn<input id="dueDate" value="vóór aanvang van de desbetreffende huurmaand"></label></div>
     <div><label>Object / unit<input id="objectName" value="Argon 14-E8"></label></div>
     <div><label>Adres object<input id="objectAddress" value="4751 XC Oud Gastel"></label></div>
     <div><label>Bedrijfsnaam / naam huurder<input id="clientName" value="Royal Fabrics"></label></div>
@@ -246,13 +248,13 @@ td {
     <div><label>Contactpersoon<input id="clientContact" value="Rukindin Janjua Rahman"></label></div>
     <div><label>E-mail<input id="clientEmail" value="royalfabricshome@gmail.com"></label></div>
     <div><label>KvK huurder<input id="clientKvk" value="64703800"></label></div>
-    <div><label>BTW nr. huurder<input id="clientVat" value=""></label></div>
-    <div><label>Basishuur excl. btw<input id="rent" type="number" step="0.01" value="550"></label></div>
+    <div><label>BTW nr. huurder<input id="clientVat" value="NL002336762B76"></label></div>
+    <div><label>Basishuur excl. btw<input id="rent" type="number" step="0.01" value="594.25"></label></div>
     <div><label>Servicekosten excl. btw<input id="service" type="number" step="0.01" value="55"></label></div>
     <div><label>Stroom/water excl. btw<input id="electricity" type="number" step="0.01" value="50"></label></div>
-    <div><label>Borg<input id="deposit" type="number" step="0.01" value="1585.10"></label></div>
+    <div><label>Borg<input id="deposit" type="number" step="0.01" value="0"></label></div>
     <div><label>BTW %<input id="vatPct" type="number" step="0.01" value="21"></label></div>
-    <div><label>Omschrijving<input id="description" value="Eerste betaling huurovereenkomst"></label></div>
+    <div><label>Omschrijving<input id="description" value="Huur Argon 14-E8"></label></div>
   </div>
   <button onclick="makePdf()">PDF downloaden zonder URL</button>
   <button class="secondary" onclick="scrollToInvoice()">Bekijk factuur</button>
@@ -331,31 +333,31 @@ td {
 <script>
 const tenants = {
   royal: {
-    invoiceNo:"103016", invoiceDate:"14 mei 2026", dueDate:"vóór sleuteloverdracht",
+    prefix:"301", dueDate:"vóór aanvang van de desbetreffende huurmaand",
     objectName:"Argon 14-E8", objectAddress:"4751 XC Oud Gastel",
     clientName:"Royal Fabrics", clientAddress:"Westhavendkade 86", clientCity:"3133 AV Vlaardingen",
     clientContact:"Rukindin Janjua Rahman", clientEmail:"royalfabricshome@gmail.com",
-    clientKvk:"64703800", clientVat:"",
-    rent:550, service:55, electricity:50, deposit:1585.10, vatPct:21,
-    description:"Eerste betaling huurovereenkomst"
+    clientKvk:"64703800", clientVat:"NL002336762B76",
+    rent:594.25, service:55, electricity:50, deposit:0, vatPct:21,
+    description:"Huur Argon 14-E8"
   },
   autodaxx: {
-    invoiceNo:"1010626", invoiceDate:"4 mei 2026", dueDate:"binnen deze maand",
+    prefix:"101", dueDate:"vóór aanvang van de desbetreffende huurmaand",
     objectName:"Argon 14-A2", objectAddress:"Argon 21, 4751 XC Oud Gastel",
     clientName:"Autodaxx B.V.", clientAddress:"Argon 21", clientCity:"4751 XC Oud Gastel",
     clientContact:"", clientEmail:"",
     clientKvk:"58.79.59.28", clientVat:"NL8531.85.165.B01",
-    rent:843.43, service:75, electricity:40, deposit:0, vatPct:21,
-    description:"Huur Argon 14-A2 juni 2026"
+    rent:872.11, service:75, electricity:40, deposit:0, vatPct:21,
+    description:"Huur Argon 14-A2"
   },
   rick: {
-    invoiceNo:"2010626", invoiceDate:"4 mei 2026", dueDate:"binnen deze maand",
+    prefix:"201", dueDate:"vóór aanvang van de desbetreffende huurmaand",
     objectName:"Argon 14-F8", objectAddress:"4751 XC Oud Gastel",
     clientName:"Decazi Custom Rings", clientAddress:"Titus Brandsmastraat 23", clientCity:"4703 HG Roosendaal",
     clientContact:"", clientEmail:"",
     clientKvk:"69.50.59.69", clientVat:"002185610B19",
-    rent:696.30, service:75, electricity:50, deposit:0, vatPct:21,
-    description:"Huur Argon 14-F8 juni 2026"
+    rent:719.97, service:75, electricity:50, deposit:0, vatPct:21,
+    description:"Huur Argon 14-F8"
   }
 };
 
@@ -369,7 +371,29 @@ function loadTenant(){
   [...ids, ...amountIds].forEach(id => {
     if (t[id] !== undefined) document.getElementById(id).value = t[id];
   });
+  updateRentalDescription();
   update();
+}
+
+function rentalPeriod(){
+  const match = /^(\d{4})-(0[1-9]|1[0-2])$/.exec(val("rentalMonth"));
+  if (!match) return null;
+  return {year:match[1], month:match[2]};
+}
+
+function updateInvoiceNumber(){
+  const tenant = tenants[val("tenantSelect")];
+  const period = rentalPeriod();
+  document.getElementById("invoiceNo").value = tenant && period
+    ? tenant.prefix + period.month + period.year.slice(-2) : "";
+}
+
+function updateRentalDescription(){
+  const tenant = tenants[val("tenantSelect")];
+  const period = rentalPeriod();
+  if (!tenant || !period) return;
+  const months = ["januari","februari","maart","april","mei","juni","juli","augustus","september","oktober","november","december"];
+  document.getElementById("description").value = tenant.description + " " + months[Number(period.month)-1] + " " + period.year;
 }
 
 function euro(n){ return new Intl.NumberFormat("nl-NL",{style:"currency",currency:"EUR"}).format(Number(n||0)); }
@@ -382,6 +406,7 @@ function showLine(lineId, fieldId){
 }
 
 function update(){
+  updateInvoiceNumber();
   ids.forEach(id => document.querySelectorAll(`[data-field="${id}"]`).forEach(el => el.textContent = val(id)));
   showLine("contactLine","clientContact");
   showLine("emailLine","clientEmail");
@@ -416,6 +441,14 @@ function safeName(value){
 
 function makePdf(){
   update();
+  if (!val("invoiceNo")) {
+    alert("Kies eerst een huurder en een geldige huurmaand.");
+    return;
+  }
+  if (typeof html2pdf !== "function") {
+    alert("De PDF-module is nog niet geladen. Controleer je internetverbinding en probeer opnieuw.");
+    return;
+  }
   const element = document.getElementById("invoice");
   const filename = "Factuur_" + safeName(val("invoiceNo")) + "_" + safeName(val("clientName")) + "_" + safeName(val("objectName")) + ".pdf";
 
@@ -444,8 +477,23 @@ function scrollToInvoice(){
   document.getElementById("invoice").scrollIntoView({behavior:"smooth"});
 }
 
-document.querySelectorAll("input, select").forEach(el => el.addEventListener("input", update));
-update();
+document.querySelectorAll("input, select").forEach(el => {
+  el.addEventListener("input", update);
+  el.addEventListener("change", update);
+});
+const rentalMonthInput = document.getElementById("rentalMonth");
+function onRentalMonthChange(){ updateRentalDescription(); update(); }
+rentalMonthInput.addEventListener("input", onRentalMonthChange);
+rentalMonthInput.addEventListener("change", onRentalMonthChange);
+
+// Standaard de volgende huurmaand, omdat de huur vooraf wordt betaald.
+const today = new Date();
+const nextMonth = new Date(today.getFullYear(), today.getMonth()+1, 1);
+rentalMonthInput.value = String(nextMonth.getFullYear()) + "-" + String(nextMonth.getMonth()+1).padStart(2,"0");
+document.getElementById("invoiceDate").value = today.toLocaleDateString("nl-NL", {day:"numeric", month:"long", year:"numeric"});
+loadTenant();
+document.getElementById("startupNotice").style.display = "none";
+window.addEventListener("pageshow", update);
 </script>
 </body>
 </html>
